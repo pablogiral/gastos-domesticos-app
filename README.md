@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gastos Domésticos
 
-## Getting Started
+Aplicación web para gestionar ingresos y gastos de un hogar de forma simple:
 
-First, run the development server:
+- Registro y login con usuario/contraseña.
+- CRUD de movimientos (ingreso/gasto, importe, fecha, categoría, subcategoría y notas).
+- CRUD de categorías y subcategorías configurables por usuario.
+- Importación masiva desde Excel (`.xlsx`/`.xls`).
+- Dashboard con totales, filtros por fechas, agrupación (día/semana/mes) y gráficas.
+
+## Stack
+
+- Next.js 16 (App Router)
+- Prisma + PostgreSQL (Neon)
+- Recharts
+
+## Arranque local
 
 ```bash
+npm install
+# 1) Copia variables y rellena tus credenciales de Neon
+cp .env.example .env
+
+# 2) Aplica esquema en la base
+npm run db:deploy
+
+# 3) (Opcional) crea usuario demo
+npm run db:seed
+
+# 4) Arranca
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La app quedará en `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Formato recomendado para importación Excel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+El importador detecta columnas por nombre (no sensible a mayúsculas/acentos). Las más comunes:
 
-## Learn More
+- `tipo` (`ingreso` o `gasto`)
+- `importe`
+- `fecha`
+- `categoria`
+- `subcategoria`
+- `comentario`
 
-To learn more about Next.js, take a look at the following resources:
+Si una categoría o subcategoría no existe, se crea automáticamente.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Despliegue gratis (Vercel + Neon Postgres)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Crea un proyecto en Neon y copia dos URLs:
+   - `DATABASE_URL`: URL **pooled** (host con `-pooler`).
+   - `DIRECT_URL`: URL **directa** (host sin `-pooler`).
+2. En Vercel, importa este repositorio.
+3. Configura variables de entorno en Vercel:
+   - `DATABASE_URL`
+   - `DIRECT_URL`
+   - `SESSION_SECRET` (mínimo 32 caracteres aleatorios)
+   - `DEMO_USERNAME` y `DEMO_PASSWORD` (opcional)
+4. El proyecto ya incluye `vercel.json` con build:
+   - `npm run vercel-build`
+   - Este comando ejecuta `prisma migrate deploy` y luego `next build`.
+5. Primer despliegue: al terminar, si quieres usuario demo, ejecuta desde tu terminal:
 
-## Deploy on Vercel
+```bash
+DATABASE_URL="..." DIRECT_URL="..." DEMO_USERNAME="demo" DEMO_PASSWORD="demo1234" npm run db:seed
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts útiles
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run db:deploy` aplica migraciones pendientes en Neon.
+- `npm run db:migrate -- --name <nombre>` crea migraciones nuevas en desarrollo.
+- `npm run db:seed` crea/actualiza el usuario demo.
